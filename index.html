@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Visualizaciones · Antonio J. Pan-Collantes</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -13,38 +20,136 @@
       background: #020617; color: #e2e8f0;
       display: flex; justify-content: center;
     }
-    main { width: 100%; max-width: 44rem; }
+    main { width: 100%; max-width: 52rem; }
     h1 { font-size: 1.6rem; margin: 0 0 .35rem; letter-spacing: -.02em; }
-    p.sub { margin: 0 0 2rem; color: #94a3b8; font-size: .9rem; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    p.sub { margin: 0 0 2.25rem; color: #94a3b8; font-size: .9rem; }
+    h2 {
+      font-size: .72rem; text-transform: uppercase; letter-spacing: .12em;
+      color: #5eead4; margin: 2rem 0 .7rem; font-weight: 600;
+    }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
     a.card {
       display: block; text-decoration: none; color: inherit;
-      background: #0f172a; border: 1px solid #1e293b; border-radius: .9rem;
-      padding: 1rem 1.15rem; transition: border-color .15s, transform .15s, background .15s;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: .85rem;
+      padding: .9rem 1.1rem; transition: border-color .15s, transform .15s, background .15s;
     }
     a.card:hover { border-color: #14b8a6; background: #111f38; transform: translateY(-2px); }
-    a.card .t { font-weight: 600; font-size: .95rem; color: #f1f5f9; }
-    a.card .d { margin-top: .3rem; font-size: .8rem; color: #94a3b8; line-height: 1.45; }
-    footer { margin-top: 2.5rem; font-size: .75rem; color: #475569; }
+    a.card .t { font-weight: 600; font-size: .93rem; color: #f1f5f9; }
+    a.card .d { margin-top: .25rem; font-size: .8rem; color: #94a3b8; line-height: 1.45; }
+    a.card code {
+      font-size: .72rem; color: #64748b; background: #1e293b;
+      padding: .05rem .35rem; border-radius: .3rem;
+    }
+    footer { margin-top: 3rem; font-size: .75rem; color: #475569; line-height: 1.6; }
+    footer a { color: #5eead4; }
   </style>
 </head>
 <body>
   <main>
     <h1>Visualizaciones interactivas</h1>
-    <p class="sub">Material de apoyo para clase · Antonio J. Pan-Collantes</p>
+    <p class="sub">Material de apoyo para clase e investigación · Antonio J. Pan-Collantes</p>
+
+    <h2>Análisis complejo</h2>
     <ul>
-      <li>
-        <a class="card" href="piscina-optimizacion.html">
-          <div class="t">Optimización de una piscina con cota de profundidad</div>
-          <div class="d">
-            Ejercicio 3(c) · Cálculo Diferencial en una Variable.
-            Modelo 3D, curva A(h) = 2h² + 843.75/h y comparación entre el mínimo
-            teórico (h ≈ 5.95 m) y el óptimo factible (h = 3 m).
-          </div>
-        </a>
-      </li>
+      <li><a class="card" href="complexvisual.html">
+        <div class="t">Visualizador de funciones holomorfas</div>
+        <div class="d">Transformación del plano complejo por una función analítica, con retícula y curvas de nivel.</div>
+      </a></li>
+      <li><a class="card" href="complexexponential.html">
+        <div class="t">Exponencial compleja</div>
+        <div class="d">Cómo $z \mapsto e^z$ envuelve franjas horizontales en el plano.</div>
+      </a></li>
+      <li><a class="card" href="complex-integral.html">
+        <div class="t">Integración compleja</div>
+        <div class="d">La integral de contorno como suma de segmentos ampliguirados por $f(\gamma(\tau_j))$.</div>
+      </a></li>
+      <li><a class="card" href="residuetheorem.html">
+        <div class="t">Teorema de los residuos</div>
+        <div class="d">Integral interactiva sobre contornos con polos: residuos y deformación del camino.</div>
+      </a></li>
     </ul>
-    <footer>HTML autocontenido · Chart.js, Three.js y MathJax vía CDN</footer>
+
+    <h2>Series de Fourier, primos y ritmo</h2>
+    <ul>
+      <li><a class="card" href="fourier.html">
+        <div class="t">Epiciclos de Fourier</div>
+        <div class="d">Descomposición de un dibujo en una suma de giros: la serie de Fourier como mecanismo de epiciclos.</div>
+      </a></li>
+      <li><a class="card" href="chebyshev.html">
+        <div class="t">Conteo de primos y funciones de Chebyshev</div>
+        <div class="d">$\pi(x)$, $\psi(x)$ y sus aproximaciones asintóticas.</div>
+      </a></li>
+      <li><a class="card" href="locating_ticks.html">
+        <div class="t">Trenes de impulsos duales</div>
+        <div class="d">Convergencia de la serie de Fourier exponencial al localizar los impulsos.</div>
+      </a></li>
+      <li><a class="card" href="locating_ticks_primes.html">
+        <div class="t">Ceros de zeta y potencias de primos</div>
+        <div class="d">Pesos de impulsos en $p^k$ frente a los ceros mollificados de $\zeta$.</div>
+      </a></li>
+      <li><a class="card" href="polyrhythm_general.html">
+        <div class="t">Metrónomo de impulsos</div>
+        <div class="d">Separación directa de pulsos: polirritmos construidos a partir de frecuencias.</div>
+      </a></li>
+      <li><a class="card" href="polyrhythm_primes.html">
+        <div class="t">Polifonía de Chebyshev</div>
+        <div class="d">Ritmos distribucionales de $\psi(e^t)$: los primos como una señal casi periódica.</div>
+      </a></li>
+    </ul>
+
+    <h2>Probabilidad y procesos estocásticos</h2>
+    <ul>
+      <li><a class="card" href="boltzmannD.html">
+        <div class="t">Máxima entropía · caso discreto</div>
+        <div class="d">Distribución de máxima entropía para un dado de 12 caras.</div>
+      </a></li>
+      <li><a class="card" href="boltzmannC.html">
+        <div class="t">Máxima entropía · caso continuo</div>
+        <div class="d">La misma construcción con restricciones continuas.</div>
+      </a></li>
+      <li><a class="card" href="sdeboat.html">
+        <div class="t">Un barco en mar picado</div>
+        <div class="d">Simulación de una EDE: deriva predecible y difusión aleatoria.</div>
+      </a></li>
+      <li><a class="card" href="sdetree.html">
+        <div class="t">Crecimiento estocástico de un árbol</div>
+        <div class="d">Modelo de crecimiento con ruido multiplicativo.</div>
+      </a></li>
+      <li><a class="card" href="sdelotkavolterra.html">
+        <div class="t">Lotka-Volterra estocástico</div>
+        <div class="d">Competencia depredador-presa con fluctuaciones aleatorias.</div>
+      </a></li>
+    </ul>
+
+    <h2>Geometría y álgebra lineal</h2>
+    <ul>
+      <li><a class="card" href="matrix.html">
+        <div class="t">Transformaciones lineales en 2D</div>
+        <div class="d">Qué le hace una matriz $2\times2$ al plano: determinante, autovectores y descomposición SVD.</div>
+      </a></li>
+      <li><a class="card" href="4Drepres.html">
+        <div class="t">Foliation en $\mathbb{R}^4$</div>
+        <div class="d">Planos, hiperplanos y rectas en cuatro dimensiones mediante pilas de coordenadas.</div>
+      </a></li>
+      <li><a class="card" href="rotaciongeodesicas.html">
+        <div class="t">Geodésicas en una superficie</div>
+        <div class="d">EDE de superficies, transporte de Jacobi y diagnóstico de torsión.</div>
+      </a></li>
+    </ul>
+
+    <h2>Docencia</h2>
+    <ul>
+      <li><a class="card" href="piscina-optimizacion.html">
+        <div class="t">Optimización con cota: la piscina</div>
+        <div class="d">Ejercicio 3(c), Cálculo Diferencial en una Variable. Modelo 3D y curva A(h) = 2h² + 843.75/h:
+        mínimo teórico (h ≈ 5.95 m) frente al óptimo factible (h = 3 m).</div>
+      </a></li>
+    </ul>
+
+    <footer>
+      Cada página es un HTML autocontenido; las dependencias (Tailwind, Chart.js, Three.js, MathJax) se cargan desde CDN.
+      <br>Código y versiones: <a href="https://github.com/antoniojpan/visualizations">github.com/antoniojpan/visualizations</a>
+    </footer>
   </main>
 </body>
 </html>
