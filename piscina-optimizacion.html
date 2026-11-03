@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimización de Piscina - Análisis de Cota y Mínimo Teórico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for LaTeX -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .canvas-container { position: relative; width: 100%; height: 340px; }
+        canvas.three-canvas { width: 100% !important; height: 100% !important; outline: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/20">Cálculo Diferencial</span>
+                    <span class="text-slate-400 text-xs">Volumen = 281.25 m³</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-white mt-1">Optimización Geométrica de Piscina</h1>
+            </div>
+            <!-- Status Badge -->
+            <div id="statusBadge" class="px-3.5 py-1.5 rounded-xl font-medium text-xs flex items-center gap-2 border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="statusText">Profundidad Permitida ($h \le 3.0\text{m}$)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+
+        <!-- Top KPI Metrics -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <span class="text-xs font-medium text-slate-400">Profundidad ($h$)</span>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span id="kpi-h" class="text-2xl font-bold text-white font-mono">3.00</span>
+                    <span class="text-xs text-slate-500">metros</span>
+                </div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <span class="text-xs font-medium text-slate-400">Paredes Cuadradas ($h \times h$)</span>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span id="kpi-sq" class="text-xl font-bold text-amber-400 font-mono">3.00 × 3.00</span>
+                    <span class="text-xs text-slate-500">m²</span>
+                </div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <span class="text-xs font-medium text-slate-400">Largo ($y = 281.25/h^2$)</span>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span id="kpi-y" class="text-xl font-bold text-teal-400 font-mono">31.25</span>
+                    <span class="text-xs text-slate-500">metros</span>
+                </div>
+            </div>
+            <div id="card-area" class="bg-teal-950/40 border border-teal-500/30 rounded-2xl p-4 flex flex-col justify-between transition-colors">
+                <span class="text-xs font-semibold text-teal-300">Superficie Total Material</span>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span id="kpi-area" class="text-2xl font-black text-teal-300 font-mono">299.25</span>
+                    <span class="text-xs text-teal-400">m²</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls & Presets Bar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <label for="sliderH" class="text-sm font-semibold text-slate-200">Ajustar Profundidad ($h$):</label>
+                    <span id="valH" class="ml-2 px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 font-mono font-bold text-sm border border-teal-500/30">3.00 m</span>
+                </div>
+                <!-- Presets -->
+                <div class="flex items-center gap-2">
+                    <button onclick="setPreset(3.0)" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">
+                        ✓ Óptimo Factible (h = 3.0m)
+                    </button>
+                    <button onclick="setPreset(5.95)" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition">
+                        ★ Mínimo Libre (h = 5.95m)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slider expanded to range [1.0, 9.0] -->
+            <div>
+                <input type="range" id="sliderH" min="1.0" max="9.0" step="0.05" value="3.0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                    <span>h = 1.0 m</span>
+                    <span class="text-emerald-400 font-semibold">Cota Máxima Factible: h = 3.0 m</span>
+                    <span class="text-rose-400 font-semibold">Mínimo Teórico: h ≈ 5.95 m</span>
+                    <span>h = 9.0 m</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualizers Grid (3D & 2D Chart) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left: 3D Render -->
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                        <h2 class="text-sm font-bold text-slate-200">Modelo Tridimensional Interactivo</h2>
+                    </div>
+                    <button onclick="resetCamera()" class="text-xs text-slate-400 hover:text-white transition">Recentrar</button>
+                </div>
+                <div class="canvas-container bg-slate-950 rounded-xl overflow-hidden border border-slate-800/80 flex-grow">
+                    <div id="canvas3d" class="w-full h-full"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-400 mt-3 px-1">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Paredes Cuadradas ($h \times h$)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-teal-600 inline-block"></span> Suelo y Paredes Laterales</span>
+                </div>
+            </div>
+
+            <!-- Right: 2D Chart -->
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                        <h2 class="text-sm font-bold text-slate-200">Curva de Superficie $A(h) = 2h^2 + \frac{843.75}{h}$</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Rango: $h \in [1, 9]\text{m}$</span>
+                </div>
+                <div class="h-80 relative flex-grow">
+                    <canvas id="chart2D"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Minimalist Mathematical Summary -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-400 text-xs font-mono font-bold">∇</span>
+                Resumen Matemático Minimalista
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
+                <!-- Step 1 -->
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                    <span class="font-semibold text-teal-400 block mb-1">1. Función de Área</span>
+                    <p class="text-slate-400">Dado $V = h^2 y = 281.25 \implies y = \frac{281.25}{h^2}$:</p>
+                    <p class="my-2 font-mono text-slate-200 text-center">$$A(h) = 2h^2 + \frac{843.75}{h}$$</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                    <span class="font-semibold text-rose-400 block mb-1">2. Mínimo Libre (Teórico)</span>
+                    <p class="text-slate-400">Igualando la primera derivada a cero:</p>
+                    <p class="my-1 font-mono text-slate-200 text-center">$$A'(h) = 4h - \frac{843.75}{h^2} = 0$$</p>
+                    <p class="text-center font-bold text-rose-300 font-mono text-xs">$$h_{\text{libre}} = \sqrt[3]{210.9375} \approx 5.95\text{ m} \quad (A = 212.61\text{m}^2)$$</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                    <span class="font-semibold text-emerald-400 block mb-1">3. Mínimo en Frontera ($h \le 3\text{m}$)</span>
+                    <p class="text-slate-400">Para todo $h \in (0, 3]$, $A'(h) < 0$ (función decreciente).</p>
+                    <p class="mt-2 text-slate-300 font-medium">El menor gasto en la zona factible ocurre en el extremo superior de la cota:</p>
+                    <p class="text-center font-bold text-emerald-400 font-mono text-sm mt-1">$$h_{\text{óptimo}} = 3.00\text{ m} \quad (A = 299.25\text{m}^2)$$</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-600">
+        Visualización interactiva de optimización acotada | Chart.js & Three.js
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        let scene, camera, renderer, controls, poolGroup;
+        let chartInstance;
+
+        window.onload = function() {
+            initChart();
+            init3D();
+            setupControls();
+            updateAll(3.0);
+            window.addEventListener('resize', onResize);
+        };
+
+        function setupControls() {
+            const slider = document.getElementById('sliderH');
+            slider.addEventListener('input', (e) => {
+                updateAll(parseFloat(e.target.value));
+            });
+        }
+
+        function setPreset(val) {
+            document.getElementById('sliderH').value = val;
+            updateAll(val);
+        }
+
+        function updateAll(hVal) {
+            const h = hVal;
+            const y = 281.25 / (h * h);
+            const area = 2 * (h * h) + 843.75 / h;
+            const isFeasible = h <= 3.001;
+
+            // Update UI elements
+            document.getElementById('valH').innerText = h.toFixed(2) + ' m';
+            document.getElementById('kpi-h').innerText = h.toFixed(2);
+            document.getElementById('kpi-sq').innerText = `${h.toFixed(2)} × ${h.toFixed(2)}`;
+            document.getElementById('kpi-y').innerText = y.toFixed(2);
+            document.getElementById('kpi-area').innerText = area.toFixed(2);
+
+            const statusBadge = document.getElementById('statusBadge');
+            const statusText = document.getElementById('statusText');
+            const cardArea = document.getElementById('card-area');
+
+            if (isFeasible) {
+                statusBadge.className = "px-3.5 py-1.5 rounded-xl font-medium text-xs flex items-center gap-2 border bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                statusText.innerHTML = `Profundidad Permitida ($h = ${h.toFixed(2)}\\text{m} \\le 3.0\\text{m}$)`;
+                cardArea.className = "bg-teal-950/40 border border-teal-500/30 rounded-2xl p-4 flex flex-col justify-between";
+            } else {
+                statusBadge.className = "px-3.5 py-1.5 rounded-xl font-medium text-xs flex items-center gap-2 border bg-rose-500/10 text-rose-400 border-rose-500/30";
+                statusText.innerHTML = `Excede Cota Máxima ($h = ${h.toFixed(2)}\\text{m} > 3.0\\text{m}$)`;
+                cardArea.className = "bg-rose-950/40 border border-rose-500/30 rounded-2xl p-4 flex flex-col justify-between";
+            }
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([statusText]);
+            }
+
+            // Update 2D Chart Dot
+            if (chartInstance) {
+                chartInstance.data.datasets[1].data = [{ x: h, y: area }];
+                chartInstance.update('none');
+            }
+
+            // Update 3D Pool Mesh
+            if (poolGroup) {
+                // Scale factor for 3D view
+                const s = 0.22;
+                const wx = Math.max(0.4, h * s);
+                const hh = Math.max(0.4, h * s);
+                const ly = Math.max(0.4, y * s);
+
+                const floor = poolGroup.getObjectByName('floor');
+                if (floor) {
+                    floor.scale.set(wx, 0.04, ly);
+                }
+
+                const sqWall1 = poolGroup.getObjectByName('sqWall1');
+                const sqWall2 = poolGroup.getObjectByName('sqWall2');
+                if (sqWall1 && sqWall2) {
+                    sqWall1.scale.set(wx, hh, 0.04);
+                    sqWall1.position.set(0, hh / 2, ly / 2);
+
+                    sqWall2.scale.set(wx, hh, 0.04);
+                    sqWall2.position.set(0, hh / 2, -ly / 2);
+                }
+
+                const sideWall1 = poolGroup.getObjectByName('sideWall1');
+                const sideWall2 = poolGroup.getObjectByName('sideWall2');
+                if (sideWall1 && sideWall2) {
+                    sideWall1.scale.set(0.04, hh, ly);
+                    sideWall1.position.set(wx / 2, hh / 2, 0);
+
+                    sideWall2.scale.set(0.04, hh, ly);
+                    sideWall2.position.set(-wx / 2, hh / 2, 0);
+                }
+
+                const water = poolGroup.getObjectByName('water');
+                if (water) {
+                    water.scale.set(wx * 0.95, hh * 0.85, ly * 0.95);
+                    water.position.set(0, (hh * 0.85) / 2, 0);
+                }
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('chart2D').getContext('2d');
+            
+            const pointsAll = [];
+            for (let h = 1.0; h <= 9.0; h += 0.05) {
+                const area = 2 * h * h + 843.75 / h;
+                pointsAll.push({ x: parseFloat(h.toFixed(2)), y: parseFloat(area.toFixed(2)) });
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'A(h) = 2h² + 843.75/h',
+                            data: pointsAll,
+                            borderColor: '#14b8a6',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Estado Actual',
+                            data: [{ x: 3.0, y: 299.25 }],
+                            backgroundColor: '#38bdf8',
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            pointRadius: 7
+                        },
+                        {
+                            label: 'Óptimo Factible (h = 3.0m, A = 299.25m²)',
+                            data: [{ x: 3.0, y: 299.25 }],
+                            backgroundColor: '#10b981',
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            pointStyle: 'rectRot'
+                        },
+                        {
+                            label: 'Mínimo Libre Teórico (h = 5.95m, A = 212.61m²)',
+                            data: [{ x: 5.95, y: 212.61 }],
+                            backgroundColor: '#f43f5e',
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            pointStyle: 'triangle'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 10 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `h = ${ctx.parsed.x}m, Área = ${ctx.parsed.y}m²`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 1.0,
+                            max: 9.0,
+                            grid: { color: 'rgba(51, 65, 85, 0.4)' },
+                            ticks: { color: '#94a3b8' },
+                            title: { display: true, text: 'Profundidad h (metros)', color: '#cbd5e1' }
+                        },
+                        y: {
+                            min: 150,
+                            max: 600,
+                            grid: { color: 'rgba(51, 65, 85, 0.4)' },
+                            ticks: { color: '#94a3b8' },
+                            title: { display: true, text: 'Área Total Material (m²)', color: '#cbd5e1' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function init3D() {
+            const container = document.getElementById('canvas3d');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x020617);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(6, 6, 8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Ambient & Directional Lights
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const light = new THREE.DirectionalLight(0x38bdf8, 0.9);
+            light.position.set(10, 15, 10);
+            scene.add(light);
+
+            // Subtle Grid
+            const grid = new THREE.GridHelper(14, 14, 0x1e293b, 0x0f172a);
+            scene.add(grid);
+
+            // Group structure
+            poolGroup = new THREE.Group();
+
+            const baseBox = new THREE.BoxGeometry(1, 1, 1);
+            
+            // Materials
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.4 });
+            const squareMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.2 }); // Golden amber square walls
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, transparent: true, opacity: 0.7 });
+            const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, roughness: 0.1 });
+
+            const floor = new THREE.Mesh(baseBox, floorMat);
+            floor.name = 'floor';
+            poolGroup.add(floor);
+
+            const sqWall1 = new THREE.Mesh(baseBox, squareMat);
+            sqWall1.name = 'sqWall1';
+            poolGroup.add(sqWall1);
+
+            const sqWall2 = new THREE.Mesh(baseBox, squareMat);
+            sqWall2.name = 'sqWall2';
+            poolGroup.add(sqWall2);
+
+            const sideWall1 = new THREE.Mesh(baseBox, sideMat);
+            sideWall1.name = 'sideWall1';
+            poolGroup.add(sideWall1);
+
+            const sideWall2 = new THREE.Mesh(baseBox, sideMat);
+            sideWall2.name = 'sideWall2';
+            poolGroup.add(sideWall2);
+
+            const water = new THREE.Mesh(baseBox, waterMat);
+            water.name = 'water';
+            poolGroup.add(water);
+
+            scene.add(poolGroup);
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function resetCamera() {
+            if (camera && controls) {
+                camera.position.set(6, 6, 8);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            }
+        }
+
+        function onResize() {
+            const container = document.getElementById('canvas3d');
+            if (container && camera && renderer) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        }
+    </script>
+</body>
+</html>

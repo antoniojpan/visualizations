@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizaciones · Antonio J. Pan-Collantes</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 3rem 1.25rem;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #020617; color: #e2e8f0;
+      display: flex; justify-content: center;
+    }
+    main { width: 100%; max-width: 44rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 .35rem; letter-spacing: -.02em; }
+    p.sub { margin: 0 0 2rem; color: #94a3b8; font-size: .9rem; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: .9rem;
+      padding: 1rem 1.15rem; transition: border-color .15s, transform .15s, background .15s;
+    }
+    a.card:hover { border-color: #14b8a6; background: #111f38; transform: translateY(-2px); }
+    a.card .t { font-weight: 600; font-size: .95rem; color: #f1f5f9; }
+    a.card .d { margin-top: .3rem; font-size: .8rem; color: #94a3b8; line-height: 1.45; }
+    footer { margin-top: 2.5rem; font-size: .75rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Visualizaciones interactivas</h1>
+    <p class="sub">Material de apoyo para clase · Antonio J. Pan-Collantes</p>
+    <ul>
+      <li>
+        <a class="card" href="piscina-optimizacion.html">
+          <div class="t">Optimización de una piscina con cota de profundidad</div>
+          <div class="d">
+            Ejercicio 3(c) · Cálculo Diferencial en una Variable.
+            Modelo 3D, curva A(h) = 2h² + 843.75/h y comparación entre el mínimo
+            teórico (h ≈ 5.95 m) y el óptimo factible (h = 3 m).
+          </div>
+        </a>
+      </li>
+    </ul>
+    <footer>HTML autocontenido · Chart.js, Three.js y MathJax vía CDN</footer>
+  </main>
+</body>
+</html>
