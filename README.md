@@ -61,7 +61,7 @@ ajpancollantes.github.io/cajondes/<name>.html  ->  antoniojpan.github.io/visuali
 ajpancollantes.github.io/matrix.html           ->  antoniojpan.github.io/visualizations/matrix.html
 ```
 
-Not migrated (not visualizations; still published from `cajondes/`):
+Not migrated here: they are tools and personal pages, not visualizations. They now live in <https://github.com/antoniojpan/tools> (`antoniojpan.github.io/tools/<name>.html`):
 
 | Page | Description |
 |---|---|
