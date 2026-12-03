@@ -72,4 +72,3 @@ Not migrated here: they are tools and personal pages, not visualizations. They n
 | `ligalibros.html` | Family book league. |
 | `mezclartablas.html` | Grade mixer. |
 | `personajesESDLA.html` | Lord of the Rings character relations. |
-| `youtubeplaylists.html` | SheetsTube player. |
