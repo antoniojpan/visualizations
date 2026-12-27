@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aproximación de Tonelli — Teorema de Cauchy-Peano</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --blue: #1d4ed8;
+      --blue-light: #93c5fd;
+      --blue-soft: #eff6ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green: #059669;
+      --green-mid: #10b981;
+      --green-light: #34d399;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+    }
+
+    /* Encabezado */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch.blue { background: var(--blue); }
+    .swatch.red { background: var(--red); }
+    .swatch.green { background: var(--green); }
+    .swatch.red-dashed {
+      background: repeating-linear-gradient(90deg, #f87171 0 5px, transparent 5px 8px);
+      height: 3px;
+    }
+
+    /* Selector de escenarios */
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .scenario-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: #fcfdff;
+    }
+
+    .scenario-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+      box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.18);
+    }
+
+    .scenario-btn code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.05);
+      color: inherit;
+    }
+
+    .scenario-btn.active code {
+      background: rgba(29, 78, 216, 0.1);
+    }
+
+    /* Layout principal en dos columnas */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .plots-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fafcff;
+    }
+
+    .plots-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .badge-eq {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-hint {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    .canvas-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .canvas-box.top {
+      height: 410px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .canvas-box.bottom {
+      height: 225px;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-box.top { height: 320px; }
+      .canvas-box.bottom { height: 200px; }
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Tooltip flotante de muestra i */
+    .tooltip {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 224px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--green);
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.74rem;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--green);
+      border-bottom: 1px solid var(--green-border);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      margin: 2px 0;
+      color: var(--text-muted);
+    }
+
+    .tooltip-row strong {
+      color: var(--text);
+    }
+
+    .tooltip-row.accent strong {
+      color: var(--green);
+    }
+
+    /* Barra de acciones bajo los gráficos */
+    .plots-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #fafcff;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    /* Nota del escenario */
+    .scenario-note {
+      margin-top: 12px;
+      padding: 12px 15px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-left: 3.5px solid var(--blue);
+      background: var(--surface);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scenario-note strong {
+      color: var(--text);
+    }
+
+    /* Columna derecha */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      padding: 14px 16px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-block {
+      margin-bottom: 14px;
+    }
+
+    .control-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .control-value.red { color: var(--red); }
+    .control-value.green { color: var(--green); }
+
+    .control-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"].red-slider::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, #fecaca 0%, #dc2626 100%);
+    }
+
+    input[type="range"].green-slider::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, #a7f3d0 0%, #059669 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--text);
+      margin-top: -6px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"].red-slider::-webkit-slider-thumb {
+      border-color: var(--red);
+    }
+
+    input[type="range"].green-slider::-webkit-slider-thumb {
+      border-color: var(--green);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"].red-slider::-moz-range-track {
+      background: linear-gradient(90deg, #fecaca 0%, #dc2626 100%);
+    }
+
+    input[type="range"].green-slider::-moz-range-track {
+      background: linear-gradient(90deg, #a7f3d0 0%, #059669 100%);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    input[type="range"].red-slider::-moz-range-thumb { border-color: var(--red); }
+    input[type="range"].green-slider::-moz-range-thumb { border-color: var(--green); }
+
+    /* Interruptores */
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Métricas */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fafcff;
+    }
+
+    .metric.blue { border-color: #bfdbfe; background: var(--blue-soft); }
+    .metric.red { border-color: #fecaca; background: var(--red-soft); }
+    .metric.green { border-color: var(--green-border); background: var(--green-soft); }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 750;
+      color: var(--text);
+    }
+
+    .metric.blue .metric-val { color: var(--blue); }
+    .metric.red .metric-val { color: var(--red); }
+    .metric.green .metric-val { color: var(--green); }
+
+    /* Fórmula desplegada con chips */
+    .formula-box {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.8;
+      color: #064e3b;
+    }
+
+    .formula-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #6ee7b7;
+      background: #ffffff;
+      color: #065f46;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+
+    .chip:hover,
+    .chip.highlighted {
+      background: var(--green);
+      border-color: #047857;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    .chip-base {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      cursor: default;
+    }
+
+    /* Explicación breve */
+    .mini-tip {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.48;
+    }
+
+    .mini-tip strong.green { color: var(--green); }
+    .mini-tip strong.red { color: var(--red); }
+    .mini-tip strong.blue { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Encabezado -->
+    <header class="header">
+      <div>
+        <div class="eyebrow">Teorema de Cauchy-Peano &middot; Construcción de Tonelli</div>
+        <h1>Cómo la integral con retardo construye y<sub>&epsilon;</sub>(x*)</h1>
+        <p class="subtitle">
+          Sitúa <strong style="color:var(--green)">x*</strong> en cualquier punto del dominio representado. A la derecha de x<sub>0</sub> se integra f(s, y<sub>&epsilon;</sub>(s &minus; &epsilon;)); a la izquierda, f(s, y<sub>&epsilon;</sub>(s + &epsilon;)). Los <strong>N</strong> bloques verdes forman una suma de Riemann entre x<sub>0</sub> y x*.
+        </p>
+      </div>
+      <div class="legend" aria-label="Leyenda de colores">
+        <span class="legend-item"><span class="swatch blue"></span>Soluciones reales</span>
+        <span class="legend-item"><span class="swatch red"></span>Tonelli y<sub>&epsilon;</sub>(x)</span>
+        <span class="legend-item"><span class="swatch red-dashed"></span>Prolongación auxiliar afín g<sub>0</sub></span>
+        <span class="legend-item"><span class="swatch green"></span>Muestras desplazadas y suma entre x<sub>0</sub> y x*</span>
+      </div>
+    </header>
+
+    <!-- Selector de 4 escenarios -->
+    <nav class="scenario-bar" id="scenarioBar" aria-label="Escenarios de ecuaciones diferenciales">
+      <button type="button" class="scenario-btn active" data-scenario="cos">
+        1. Oscilante <code>y' = y + cos(2x)</code>
+      </button>
+      <button type="button" class="scenario-btn" data-scenario="peano">
+        2. Embudo de Peano <code>y' = 2&radic;|y|</code>
+      </button>
+      <button type="button" class="scenario-btn" data-scenario="exp">
+        3. Exponencial <code>y' = y</code>
+      </button>
+      <button type="button" class="scenario-btn" data-scenario="logistic">
+        4. Logística <code>y' = y(2 &minus; y)</code>
+      </button>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="layout">
+      <!-- Columna izquierda: Dos Canvas sincronizados -->
+      <section>
+        <div class="card">
+          <div class="plots-header">
+            <div class="plots-title">
+              <span class="badge-eq" id="eqBadge">y' = y + cos(2x), y(0) = 0.5</span>
+              <span id="zoomBadge" class="badge-hint" style="display:none; color:var(--green); font-weight:700;">Zoom en la construcción</span>
+            </div>
+            <span class="badge-hint">Arrastra la línea verde x* en cualquiera de los dos gráficos</span>
+          </div>
+
+          <div class="canvas-stack" id="canvasStack">
+            <div class="canvas-box top" id="topCanvasBox">
+              <canvas id="topCanvas"></canvas>
+              <div class="tooltip" id="sampleTooltip" aria-live="polite">
+                <div class="tooltip-head">
+                  <span id="ttTitle">Muestra i = 1</span>
+                  <span id="ttRange">u₁ ∈ (x₀−ε, x₀)</span>
+                </div>
+                <div class="tooltip-row"><span>u<sub>i</sub> (valor desplazado):</span><strong id="ttU">0.000</strong></div>
+                <div class="tooltip-row"><span>s<sub>i</sub> (integración):</span><strong id="ttS">0.000</strong></div>
+                <div class="tooltip-row accent"><span>f(s<sub>i</sub>, y<sub>&epsilon;</sub>(u<sub>i</sub>)):</span><strong id="ttM">0.000</strong></div>
+                <div class="tooltip-row"><span>&Delta;s:</span><strong id="ttDu">0.000</strong></div>
+                <div class="tooltip-row accent"><span>&Delta;y<sub>i</sub> = f&middot;&Delta;s:</span><strong id="ttDy">0.000</strong></div>
+              </div>
+            </div>
+            <div class="canvas-box bottom" id="bottomCanvasBox">
+              <canvas id="bottomCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="plots-footer">
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" id="playBtn">Animar &epsilon; &rarr; 0</button>
+              <button type="button" class="btn" id="resetBtn">Reiniciar</button>
+            </div>
+            <div class="btn-group" aria-label="Valores rápidos de épsilon">
+              <span style="font-size:0.74rem; color:var(--text-subtle); font-weight:600; margin-right:2px;">&epsilon;:</span>
+              <button type="button" class="preset-btn active" data-eps="1.00">1</button>
+              <button type="button" class="preset-btn" data-eps="0.50">0.5</button>
+              <button type="button" class="preset-btn" data-eps="0.25">0.25</button>
+              <button type="button" class="preset-btn" data-eps="0.10">0.1</button>
+              <button type="button" class="preset-btn" data-eps="0.05">0.05</button>
+              <button type="button" class="preset-btn" data-eps="0.02">0.02</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario-note" id="scenarioNote">
+          <strong>Escenario por defecto:</strong> en <em>y' = y + cos(2x)</em> con <em>y(0) = 0.5</em>, la construcción verde utiliza primero el tramo auxiliar afín g<sub>0</sub> y, después, los valores ya calculados de la rama roja.
+        </div>
+      </section>
+
+      <!-- Columna derecha: Controles, comprobación numérica y fórmula -->
+      <aside class="sidebar">
+        <!-- Controles principales -->
+        <div class="card panel">
+          <h2 class="panel-title">Controles interactivos</h2>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Desfase de Tonelli (&epsilon;)</span>
+              <span class="control-value red" id="epsVal">1.00</span>
+            </div>
+            <input type="range" id="epsSlider" class="red-slider" min="0.02" max="1.00" step="0.01" value="1.00" />
+            <div class="control-sub"><span>0.02 (límite)</span><span>0.50</span><span>1.00</span></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Punto objetivo x* (independiente de &epsilon;)</span>
+              <span class="control-value green" id="xStarVal">0.750</span>
+            </div>
+            <input type="range" id="xStarSlider" class="green-slider" min="-1.15" max="1.45" step="0.01" value="0.75" />
+            <div class="control-sub"><span id="xStarMinLabel">&minus;1.15</span><span>todo el dominio</span><span id="xStarMaxLabel">1.45</span></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Número de muestras de derivada (N)</span>
+              <span class="control-value green" id="nVal">5</span>
+            </div>
+            <input type="range" id="nSlider" class="green-slider" min="2" max="16" step="1" value="5" />
+            <div class="control-sub"><span>2</span><span>8</span><span>16</span></div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleGreen" checked />
+              <span>Mostrar construcción en verde</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleArrows" checked />
+              <span>Flechas de desfase &plusmn;&epsilon;</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleLeftBranch" checked />
+              <span>Rama izquierda simétrica (x &le; x<sub>0</sub>)</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleZoom" />
+              <span>Zoom en la construcción</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Comprobación numérica de la suma de Riemann -->
+        <div class="card panel">
+          <h2 class="panel-title">Comprobación numérica en x*</h2>
+          <div class="metrics-grid">
+            <div class="metric red">
+              <div class="metric-label">Tonelli y<sub>&epsilon;</sub>(x*)</div>
+              <div class="metric-val" id="metricTonelli">0.000</div>
+            </div>
+            <div class="metric green">
+              <div class="metric-label">Suma verde S<sub>N</sub></div>
+              <div class="metric-val" id="metricSum">0.000</div>
+            </div>
+            <div class="metric" style="grid-column: 1 / -1;">
+              <div class="metric-label">Error |S<sub>N</sub> &minus; y<sub>&epsilon;</sub>(x*)|</div>
+              <div class="metric-val" id="metricErr">0.000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fórmula desplegada interactiva -->
+        <div class="card panel">
+          <h2 class="panel-title">
+            <span>Fórmula desplegada</span>
+            <span style="font-family:var(--font-mono); font-weight:600; color:var(--green);" id="duBadge">&Delta;s = 0.150</span>
+          </h2>
+          <div class="formula-box">
+            <div id="delayFormula">y<sub>&epsilon;</sub>(x) = y<sub>0</sub> + &int;<sub>x₀</sub><sup>x</sup> f(s, y<sub>&epsilon;</sub>(s &minus; &epsilon;)) ds</div>
+            <div id="sumFormula"><strong>y<sub>&epsilon;</sub>(x*)</strong> &approx; y<sub>0</sub> + &sum;<sub>i=1..N</sub> f(s<sub>i</sub>, y<sub>&epsilon;</sub>(s<sub>i</sub> &minus; &epsilon;))&middot;&Delta;s</div>
+            <div class="formula-chips" id="formulaChips"></div>
+          </div>
+        </div>
+
+        <!-- Explicación breve -->
+        <div class="mini-tip">
+          Como en la demostración, el tramo auxiliar es <strong>afín</strong>: g<sub>0</sub>(u) = y<sub>0</sub> + f(x<sub>0</sub>, y<sub>0</sub>)(u &minus; x<sub>0</sub>). Solo el primer bloque de la construcción depende directamente de g<sub>0</sub>; después, las muestras verdes utilizan los valores ya calculados de y<sub>&epsilon;</sub>. Al aumentar <strong>N</strong>, la <strong class="green">suma de Riemann S<sub>N</sub></strong> aproxima el <strong class="red">valor rojo y<sub>&epsilon;</sub>(x*)</strong> para cualquier posición de x*. Al hacer <strong>&epsilon; &rarr; 0</strong>, Ascoli-Arzelá proporciona convergencia uniforme a lo largo de una <strong>subsucesión</strong>; no se afirma que converja toda la familia.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * ESCENARIOS MATEMÁTICOS
+       * ===================================================================== */
+      const SCENARIOS = {
+        cos: {
+          id: 'cos',
+          eqLabel: "y' = y + cos(2x),  y(0) = 0.5",
+          x0: 0,
+          y0: 0.5,
+          xMin: -1.15,
+          xMax: 1.45,
+          yMin: -1.4,
+          yMax: 3.6,
+          gMin: -1.4,
+          gMax: 3.4,
+          getYIni: () => 0.5,
+          f: (x, y) => y + Math.cos(2 * x),
+          refSolution: (x) => 0.7 * Math.exp(x) + 0.4 * Math.sin(2 * x) - 0.2 * Math.cos(2 * x),
+          getBlueSolutions: () => {
+            const offsets = [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75];
+            const list = offsets.map((d) => ({
+              fn: (x) => (0.7 + d) * Math.exp(x) + 0.4 * Math.sin(2 * x) - 0.2 * Math.cos(2 * x),
+              color: '#93c5fd',
+              width: 1.5,
+              primary: false
+            }));
+            list.push({
+              fn: (x) => 0.7 * Math.exp(x) + 0.4 * Math.sin(2 * x) - 0.2 * Math.cos(2 * x),
+              color: '#1d4ed8',
+              width: 2.8,
+              primary: true
+            });
+            return list;
+          },
+          note: '<strong>Escenario por defecto:</strong> en <em>y\' = y + cos(2x)</em> con <em>y(0) = 0.5</em>, la construcción verde utiliza primero el tramo auxiliar afín g<sub>0</sub> y, después, los valores ya calculados de la rama roja.'
+        },
+        peano: {
+          id: 'peano',
+          eqLabel: "y' = 2√|y|,  y(−1) = −1",
+          x0: -1,
+          y0: -1,
+          xMin: -2.15,
+          xMax: 1.45,
+          yMin: -4.8,
+          yMax: 5.0,
+          gMin: -0.5,
+          gMax: 4.5,
+          // Punto inicial fijo (x0, y0) = (-1, -1) sin perturbaciones
+          getYIni: () => -1,
+          f: (x, y) => 2 * Math.sqrt(Math.abs(y)),
+          refSolution: (x) => (x < 0 ? -x * x : x * x),
+          getBlueSolutions: () => {
+            const list = [
+              // Rama que entra por -x^2 y se queda en y = 0 para x >= 0
+              { fn: (x) => (x < 0 ? -x * x : 0), color: '#60a5fa', width: 2.0, primary: false },
+              // Soluciones retardadas: -x^2 en x < 0, 0 en [0, c), (x - c)^2 en x >= c
+              ...[0.25, 0.5, 0.75, 1.0].map((c) => ({
+                fn: (x) => (x < 0 ? -x * x : x < c ? 0 : (x - c) * (x - c)),
+                color: '#93c5fd',
+                width: 1.6,
+                primary: false
+              })),
+              // Solución principal: -x^2 para x < 0 y x^2 para x >= 0
+              {
+                fn: (x) => (x < 0 ? -x * x : x * x),
+                color: '#1d4ed8',
+                width: 2.8,
+                primary: true
+              }
+            ];
+            return list;
+          },
+          note: '<strong>Embudo de Peano (no unicidad):</strong> partimos del punto fijo <em>(x<sub>0</sub>, y<sub>0</sub>) = (&minus;1, &minus;1)</em> sin perturbaciones. Todas las soluciones entran por la rama única <em>y = &minus;x&sup2;</em> hasta <em>(0, 0)</em>, donde se abre el embudo. Al reducir <em>&epsilon;</em>, la aproximación representada se acerca a <em>y(x) = x&sup2;</em> para <em>x &ge; 0</em>; el teorema solo garantiza convergencia por subsucesiones.'
+        },
+        exp: {
+          id: 'exp',
+          eqLabel: "y' = y,  y(0) = 1",
+          x0: 0,
+          y0: 1,
+          xMin: -1.15,
+          xMax: 1.4,
+          yMin: -0.8,
+          yMax: 4.3,
+          gMin: -0.4,
+          gMax: 4.2,
+          getYIni: () => 1,
+          f: (x, y) => y,
+          refSolution: (x) => Math.exp(x),
+          getBlueSolutions: () => {
+            const cs = [0.35, 0.65, 1.35, 1.75];
+            const list = cs.map((c) => ({
+              fn: (x) => c * Math.exp(x),
+              color: '#93c5fd',
+              width: 1.5,
+              primary: false
+            }));
+            list.push({
+              fn: (x) => Math.exp(x),
+              color: '#1d4ed8',
+              width: 2.8,
+              primary: true
+            });
+            return list;
+          },
+          note: '<strong>Ecuación exponencial:</strong> en el primer bloque a la derecha, el tramo auxiliar es <em>g<sub>0</sub>(u) = 1 + u</em> y el integrando es <em>f(s, g<sub>0</sub>(s &minus; &epsilon;)) = 1 + s &minus; &epsilon;</em>. Al alejar x* aparecen muestras sobre los valores ya calculados de la propia rama roja.'
+        },
+        logistic: {
+          id: 'logistic',
+          eqLabel: "y' = y(2 − y),  y(0) = 0.4",
+          x0: 0,
+          y0: 0.4,
+          xMin: -1.15,
+          xMax: 1.95,
+          yMin: -0.7,
+          yMax: 2.25,
+          gMin: -0.8,
+          gMax: 1.2,
+          getYIni: () => 0.4,
+          f: (x, y) => y * (2 - y),
+          refSolution: (x) => 2 / (1 + 4 * Math.exp(-2 * x)),
+          getBlueSolutions: () => {
+            const y0s = [0.15, 0.8, 1.35, 1.8];
+            const list = y0s.map((y0) => ({
+              fn: (x) => 2 / (1 + ((2 - y0) / y0) * Math.exp(-2 * x)),
+              color: '#93c5fd',
+              width: 1.5,
+              primary: false
+            }));
+            list.push({
+              fn: (x) => 2 / (1 + 4 * Math.exp(-2 * x)),
+              color: '#1d4ed8',
+              width: 2.8,
+              primary: true
+            });
+            return list;
+          },
+          asymptoteY: 2,
+          note: '<strong>Ecuación logística:</strong> tiene solución única y asíntota horizontal punteada en <em>y = 2</em>. Observa cómo con <em>&epsilon; = 1</em> el retardo hace que la curva roja se pase ligeramente de 2, y al reducir <em>&epsilon;</em> desaparece el sobrepaso.'
+        }
+      };
+
+      /* =====================================================================
+       * ESTADO GLOBAL
+       * ===================================================================== */
+      const state = {
+        scenarioKey: 'cos',
+        eps: 1.0,
+        xStar: 0.75,
+        direction: 1,
+        N: 5,
+        showGreen: true,
+        showArrows: true,
+        showLeftBranch: true,
+        zoom: false,
+        highlightedIdx: null, // 0..N-1 o null
+        isDraggingXStar: false,
+        isAnimating: false,
+        animId: null,
+        lastAnimTime: 0,
+        // Datos precalculados
+        tonelli: null,
+        integrand: null,
+        samples: [],
+        sumN: 0,
+        yStarTonelli: 0,
+        // Geometría actual para hit-testing
+        currentView: null,
+        sampleHitsTop: [],    // { idx, x, y, r }
+        sampleHitsBottom: []  // { idx, x, y, w, h }
+      };
+
+      /* =====================================================================
+       * REFERENCIAS DOM
+       * ===================================================================== */
+      const topBox = document.getElementById('topCanvasBox');
+      const bottomBox = document.getElementById('bottomCanvasBox');
+      const topCanvas = document.getElementById('topCanvas');
+      const bottomCanvas = document.getElementById('bottomCanvas');
+      const topCtx = topCanvas.getContext('2d');
+      const bottomCtx = bottomCanvas.getContext('2d');
+
+      const eqBadge = document.getElementById('eqBadge');
+      const zoomBadge = document.getElementById('zoomBadge');
+      const scenarioNote = document.getElementById('scenarioNote');
+      const epsSlider = document.getElementById('epsSlider');
+      const epsVal = document.getElementById('epsVal');
+      const xStarSlider = document.getElementById('xStarSlider');
+      const xStarMinLabel = document.getElementById('xStarMinLabel');
+      const xStarMaxLabel = document.getElementById('xStarMaxLabel');
+      const xStarVal = document.getElementById('xStarVal');
+      const nSlider = document.getElementById('nSlider');
+      const nVal = document.getElementById('nVal');
+      const toggleGreen = document.getElementById('toggleGreen');
+      const toggleArrows = document.getElementById('toggleArrows');
+      const toggleLeftBranch = document.getElementById('toggleLeftBranch');
+      const toggleZoom = document.getElementById('toggleZoom');
+      const playBtn = document.getElementById('playBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const metricTonelli = document.getElementById('metricTonelli');
+      const metricSum = document.getElementById('metricSum');
+      const metricErr = document.getElementById('metricErr');
+      const duBadge = document.getElementById('duBadge');
+      const delayFormula = document.getElementById('delayFormula');
+      const sumFormula = document.getElementById('sumFormula');
+      const formulaChips = document.getElementById('formulaChips');
+
+      const sampleTooltip = document.getElementById('sampleTooltip');
+      const ttTitle = document.getElementById('ttTitle');
+      const ttRange = document.getElementById('ttRange');
+      const ttU = document.getElementById('ttU');
+      const ttS = document.getElementById('ttS');
+      const ttM = document.getElementById('ttM');
+      const ttDu = document.getElementById('ttDu');
+      const ttDy = document.getElementById('ttDy');
+
+      /* =====================================================================
+       * CÁLCULO NUMÉRICO DE TONELLI (MALLA CON RETARDO EXACTO)
+       * ===================================================================== */
+      function computeSimulation() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const eps = state.eps;
+        const yIni = sc.getYIni(eps);
+        const m0 = sc.f(sc.x0, yIni);
+        const g0 = (x) => yIni + m0 * (x - sc.x0);
+        state.xStar = Math.max(sc.xMin, Math.min(sc.xMax, state.xStar));
+
+        // Elegimos M_sub entero tal que dt = eps / M_sub esté entre ~0.001 y ~0.0025
+        const M_sub = Math.max(12, Math.min(600, Math.round(eps / 0.002)));
+        const dt = eps / M_sub;
+
+        const leftSteps = Math.ceil((sc.x0 - sc.xMin) / dt);
+        const rightSteps = Math.ceil((sc.xMax - sc.x0) / dt);
+        const total = leftSteps + rightSteps;
+
+        const xs = new Float64Array(total + 1);
+        const ys = new Float64Array(total + 1);
+        const idx0 = leftSteps;
+        for (let i = 0; i <= total; i++) {
+          xs[i] = sc.x0 + (i - idx0) * dt;
+        }
+
+        // Prolongación auxiliar afín usada por la construcción hacia la derecha
+        for (let i = 0; i <= idx0; i++) {
+          ys[i] = g0(xs[i]);
+        }
+
+        // y'_eps(s) = f(s, y_eps(s - eps)): se retrasa y, no la variable s de f
+        for (let i = idx0 + 1; i <= total; i++) {
+          const jPrev = Math.max(0, i - 1 - M_sub);
+          const jCurr = Math.max(0, i - M_sub);
+          const gPrev = sc.f(xs[i - 1], ys[jPrev]);
+          const gCurr = sc.f(xs[i], ys[jCurr]);
+          ys[i] = ys[i - 1] + 0.5 * dt * (gPrev + gCurr);
+        }
+
+        // Construcción simétrica: y'_eps(s) = f(s, y_eps(s + eps))
+        const xsLeft = new Float64Array(leftSteps + 1);
+        const ysLeft = new Float64Array(leftSteps + 1);
+        xsLeft[0] = sc.x0;
+        ysLeft[0] = yIni;
+        for (let k = 1; k <= leftSteps; k++) {
+          xsLeft[k] = sc.x0 - k * dt;
+          const jPrev = (k - 1) - M_sub;
+          const jCurr = k - M_sub;
+          const yAdvPrev = jPrev <= 0 ? g0(xsLeft[k - 1] + eps) : ysLeft[jPrev];
+          const yAdvCurr = jCurr <= 0 ? g0(xsLeft[k] + eps) : ysLeft[jCurr];
+          const gPrev = sc.f(xsLeft[k - 1], yAdvPrev);
+          const gCurr = sc.f(xsLeft[k], yAdvCurr);
+          ysLeft[k] = ysLeft[k - 1] - 0.5 * dt * (gPrev + gCurr);
+        }
+
+        state.tonelli = { xs, ys, xsLeft, ysLeft, dt, idx0, M_sub, yIni, g0 };
+
+        // Suma de Riemann entre x0 y un x* arbitrario, en la variable actual s
+        const xStar = state.xStar;
+        const direction = xStar < sc.x0 ? -1 : 1;
+        const ds = (xStar - sc.x0) / state.N;
+        const samples = [];
+        let acc = yIni;
+
+        for (let i = 0; i < state.N; i++) {
+          const sLeft = sc.x0 + i * ds;
+          const sMid = sLeft + 0.5 * ds;
+          const sRight = sLeft + ds;
+          const uLeft = sLeft - direction * eps;
+          const uMid = sMid - direction * eps;
+          const uRight = sRight - direction * eps;
+          const yDelayed = sampleConstructionValue(uMid, direction);
+          const m = sc.f(sMid, yDelayed);
+          const dy = m * ds;
+          const sPrev = acc;
+          acc += dy;
+          samples.push({
+            idx: i,
+            num: i + 1,
+            sLeft,
+            sMid,
+            sRight,
+            uLeft,
+            uMid,
+            uRight,
+            yDelayed,
+            m,
+            du: ds,
+            dy,
+            sPrev,
+            sNext: acc
+          });
+        }
+
+        state.samples = samples;
+        state.sumN = acc;
+        state.direction = direction;
+        state.du = ds;
+        state.yStarTonelli = sampleConstructionValue(xStar, direction);
+
+        // Integrando h(s) = f(s, y_eps(s - direction*eps)) para el gráfico inferior
+        const intXs = direction === 1 ? xs.slice(idx0) : xsLeft.slice();
+        const hs = new Float64Array(intXs.length);
+        for (let i = 0; i < intXs.length; i++) {
+          const u = intXs[i] - direction * eps;
+          hs[i] = sc.f(intXs[i], sampleConstructionValue(u, direction));
+        }
+        state.integrand = { xs: intXs, hs };
+      }
+
+      function sampleArray(xs, arr, idx0, dt, x) {
+        const pos = idx0 + (x - xs[idx0]) / dt;
+        const i = Math.floor(pos);
+        if (i <= 0) return arr[0];
+        if (i >= arr.length - 1) return arr[arr.length - 1];
+        const frac = pos - i;
+        return arr[i] * (1 - frac) + arr[i + 1] * frac;
+      }
+
+      function sampleLeftArray(xsLeft, arr, dt, x) {
+        const pos = (xsLeft[0] - x) / dt;
+        if (pos <= 0) return arr[0];
+        const i = Math.floor(pos);
+        if (i >= arr.length - 1) return arr[arr.length - 1];
+        const frac = pos - i;
+        return arr[i] * (1 - frac) + arr[i + 1] * frac;
+      }
+
+      function sampleConstructionValue(x, direction) {
+        const sc = SCENARIOS[state.scenarioKey];
+        const t = state.tonelli;
+        if (direction === 1) {
+          if (x <= sc.x0) return t.g0(x);
+          return sampleArray(t.xs, t.ys, t.idx0, t.dt, x);
+        }
+        if (x >= sc.x0) return t.g0(x);
+        return sampleLeftArray(t.xsLeft, t.ysLeft, t.dt, x);
+      }
+
+      /* =====================================================================
+       * DOMINIOS DE EJES (CON MODO ZOOM AUTOMÁTICO)
+       * ===================================================================== */
+      function computeViewBounds() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const { eps, zoom, tonelli } = state;
+
+        let xMin = sc.xMin;
+        let xMax = sc.xMax;
+        let yMin = sc.yMin;
+        let yMax = sc.yMax;
+        let gMin = sc.gMin;
+        let gMax = sc.gMax;
+
+        if (zoom) {
+          const historyStar = state.xStar - state.direction * eps;
+          xMin = Math.max(sc.xMin, Math.min(sc.x0 - 1.18 * eps, state.xStar - 0.18 * eps, historyStar - 0.18 * eps));
+          xMax = Math.min(sc.xMax, Math.max(sc.x0 + 1.18 * eps, state.xStar + 0.18 * eps, historyStar + 0.18 * eps));
+          // Auto-ajustar y para la región visible
+          let lo = tonelli.yIni;
+          let hi = tonelli.yIni;
+          for (let i = 0; i < tonelli.xs.length; i++) {
+            const x = tonelli.xs[i];
+            if (x >= xMin && x <= xMax) {
+              if (x >= sc.x0 - eps) {
+                const y = tonelli.ys[i];
+                if (y < lo) lo = y;
+                if (y > hi) hi = y;
+              }
+              const yr = sc.refSolution(x);
+              if (yr < lo) lo = yr;
+              if (yr > hi) hi = yr;
+            }
+          }
+          if (state.showLeftBranch) {
+            for (let k = 0; k < tonelli.xsLeft.length; k++) {
+              const x = tonelli.xsLeft[k];
+              if (x >= xMin && x <= xMax) {
+                const y = tonelli.ysLeft[k];
+                if (y < lo) lo = y;
+                if (y > hi) hi = y;
+              }
+            }
+          }
+          for (const s of state.samples) {
+            if (s.yDelayed < lo) lo = s.yDelayed;
+            if (s.yDelayed > hi) hi = s.yDelayed;
+            if (s.sNext < lo) lo = s.sNext;
+            if (s.sNext > hi) hi = s.sNext;
+          }
+          const span = Math.max(0.06, hi - lo);
+          yMin = lo - span * 0.25;
+          yMax = hi + span * 0.28;
+        }
+
+        // Sin zoom, todos los límites permanecen fijos para el escenario
+        if (zoom) {
+          let gLo = 0;
+          let gHi = 0;
+          for (let i = 0; i < state.integrand.xs.length; i++) {
+            const x = state.integrand.xs[i];
+            if (x >= xMin && x <= xMax) {
+              const g = state.integrand.hs[i];
+              if (Number.isFinite(g)) {
+                if (g < gLo) gLo = g;
+                if (g > gHi) gHi = g;
+              }
+            }
+          }
+          for (const s of state.samples) {
+            if (s.m < gLo) gLo = s.m;
+            if (s.m > gHi) gHi = s.m;
+          }
+          const gSpan = Math.max(0.4, gHi - gLo);
+          gMin = gLo < 0 ? gLo - gSpan * 0.18 : -gSpan * 0.14;
+          gMax = gHi + gSpan * 0.2;
+        }
+
+        return { xMin, xMax, yMin, yMax, gMin, gMax };
+      }
+
+      /* =====================================================================
+       * UTILIDADES DE DIBUJO
+       * ===================================================================== */
+      const PAD_L = 56;
+      const PAD_R = 24;
+      const TOP_PAD_T = 20;
+      const TOP_PAD_B = 26;
+      const BOT_PAD_T = 24;
+      const BOT_PAD_B = 38;
+
+      function setupCanvas(canvasEl, boxEl) {
+        const rect = boxEl.getBoundingClientRect();
+        const w = Math.max(100, rect.width);
+        const h = Math.max(80, rect.height);
+        const dpr = window.devicePixelRatio || 1;
+        if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
+          canvasEl.width = Math.round(w * dpr);
+          canvasEl.height = Math.round(h * dpr);
+        }
+        const ctx = canvasEl.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function niceStep(range, target) {
+        if (!Number.isFinite(range) || range <= 0) return 1;
+        const rough = range / target;
+        const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / mag;
+        let base = 1;
+        if (norm >= 7) base = 10;
+        else if (norm >= 3.2) base = 5;
+        else if (norm >= 1.5) base = 2;
+        return base * mag;
+      }
+
+      function fmtTick(v) {
+        const a = Math.abs(v);
+        if (a < 1e-10) return '0';
+        if (a < 0.01) return v.toFixed(4);
+        if (a < 0.1) return v.toFixed(3);
+        if (a < 10) return Number(v.toFixed(2)).toString();
+        return Number(v.toFixed(1)).toString();
+      }
+
+      function mapX(x, v, plotW) {
+        return PAD_L + ((x - v.xMin) / (v.xMax - v.xMin)) * plotW;
+      }
+
+      function unmapX(px, v, plotW) {
+        return v.xMin + ((px - PAD_L) / plotW) * (v.xMax - v.xMin);
+      }
+
+      function mapY(y, yMin, yMax, padT, plotH) {
+        return padT + ((yMax - y) / (yMax - yMin)) * plotH;
+      }
+
+      /* =====================================================================
+       * RENDERIZADO COMPLETO DE AMBOS GRÁFICOS
+       * ===================================================================== */
+      function renderAll() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const v = computeViewBounds();
+        state.currentView = v;
+
+        const top = setupCanvas(topCanvas, topBox);
+        const bot = setupCanvas(bottomCanvas, bottomBox);
+
+        drawTopPlot(top.ctx, top.w, top.h, sc, v);
+        drawBottomPlot(bot.ctx, bot.w, bot.h, sc, v);
+        updateTooltip();
+      }
+
+      function drawTopPlot(ctx, w, h, sc, v) {
+        const plotW = w - PAD_L - PAD_R;
+        const plotH = h - TOP_PAD_T - TOP_PAD_B;
+        const toX = (x) => mapX(x, v, plotW);
+        const toY = (y) => mapY(y, v.yMin, v.yMax, TOP_PAD_T, plotH);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        state.sampleHitsTop = [];
+
+        // Recorte al área del gráfico
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD_L, TOP_PAD_T, plotW, plotH);
+        ctx.clip();
+
+        // 1. Historia auxiliar y tramo de historia usado hasta x*
+        const xAuxWorld = sc.x0 - state.direction * state.eps;
+        const xHistoryEnd = state.xStar - state.direction * state.eps;
+        const xBandL = toX(Math.min(sc.x0, xAuxWorld));
+        const xBandR = toX(Math.max(sc.x0, xAuxWorld));
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+        ctx.fillRect(xBandL, TOP_PAD_T, Math.max(0, xBandR - xBandL), plotH);
+
+        if (state.showGreen) {
+          const xActL = toX(Math.min(xAuxWorld, xHistoryEnd));
+          const xActR = toX(Math.max(xAuxWorld, xHistoryEnd));
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+          ctx.fillRect(xActL, TOP_PAD_T, Math.max(0, xActR - xActL), plotH);
+        }
+
+        // Primer bloque de integración en la dirección elegida
+        const xFirstEps = toX(sc.x0 + state.direction * state.eps);
+        if (xFirstEps > PAD_L && xFirstEps < PAD_L + plotW) {
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xFirstEps, TOP_PAD_T);
+          ctx.lineTo(xFirstEps, TOP_PAD_T + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 2. Cuadrícula
+        const xStep = niceStep(v.xMax - v.xMin, 8);
+        const yStep = niceStep(v.yMax - v.yMin, 6);
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for (let x = Math.ceil(v.xMin / xStep) * xStep; x <= v.xMax; x += xStep) {
+          const px = toX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, TOP_PAD_T);
+          ctx.lineTo(px, TOP_PAD_T + plotH);
+          ctx.stroke();
+        }
+        for (let y = Math.ceil(v.yMin / yStep) * yStep; y <= v.yMax; y += yStep) {
+          const py = toY(y);
+          ctx.beginPath();
+          ctx.moveTo(PAD_L, py);
+          ctx.lineTo(PAD_L + plotW, py);
+          ctx.stroke();
+        }
+
+        // Asíntota opcional (logística y = 2)
+        if (sc.asymptoteY !== undefined) {
+          const pyA = toY(sc.asymptoteY);
+          ctx.strokeStyle = 'rgba(29, 78, 216, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(PAD_L, pyA);
+          ctx.lineTo(PAD_L + plotW, pyA);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 3. Ejes principales
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.1;
+        if (v.yMin <= 0 && v.yMax >= 0) {
+          const py0 = toY(0);
+          ctx.beginPath();
+          ctx.moveTo(PAD_L, py0);
+          ctx.lineTo(PAD_L + plotW, py0);
+          ctx.stroke();
+        }
+        if (sc.x0 !== 0 && v.xMin <= 0 && v.xMax >= 0) {
+          const pxZero = toX(0);
+          ctx.beginPath();
+          ctx.moveTo(pxZero, TOP_PAD_T);
+          ctx.lineTo(pxZero, TOP_PAD_T + plotH);
+          ctx.stroke();
+        }
+        const px0 = toX(sc.x0);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(px0, TOP_PAD_T);
+        ctx.lineTo(px0, TOP_PAD_T + plotH);
+        ctx.stroke();
+
+        // 4. Curvas soluciones reales en AZUL
+        const blueCurves = sc.getBlueSolutions();
+        const steps = 280;
+        for (const curve of blueCurves) {
+          ctx.strokeStyle = curve.color;
+          ctx.lineWidth = curve.width;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= steps; i++) {
+            const x = v.xMin + (i / steps) * (v.xMax - v.xMin);
+            const y = curve.fn(x);
+            if (!Number.isFinite(y)) continue;
+            const px = toX(x);
+            const py = toY(y);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // 5. Aproximación de Tonelli y_eps(x) en ROJO
+        const { xs, ys, xsLeft, ysLeft, idx0, yIni, g0 } = state.tonelli;
+
+        // 5a. Prolongación auxiliar usada en la dirección activa
+        const pxAux = toX(xAuxWorld);
+        const pyAux = toY(g0(xAuxWorld));
+        const pyAux0 = toY(yIni);
+        ctx.save();
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2.1;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pxAux, pyAux);
+        ctx.lineTo(px0, pyAux0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath();
+        ctx.arc(pxAux, pyAux, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5b. Rama izquierda simétrica de Tonelli para x <= x0 (empalma en x0 con la misma pendiente límite)
+        if (state.showLeftBranch && xsLeft.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#dc2626';
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const strideL = xsLeft.length > 500 ? Math.floor(xsLeft.length / 500) : 1;
+          ctx.moveTo(toX(xsLeft[0]), toY(ysLeft[0]));
+          for (let k = strideL; k < xsLeft.length; k += strideL) {
+            ctx.lineTo(toX(xsLeft[k]), toY(ysLeft[k]));
+          }
+          ctx.lineTo(toX(xsLeft[xsLeft.length - 1]), toY(ysLeft[ysLeft.length - 1]));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5c. Rama derecha de Tonelli para x >= x0
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const rightLen = xs.length - idx0;
+        const stride = rightLen > 600 ? Math.floor(rightLen / 600) : 1;
+        ctx.moveTo(toX(xs[idx0]), toY(ys[idx0]));
+        for (let i = idx0 + stride; i < xs.length; i += stride) {
+          ctx.lineTo(toX(xs[i]), toY(ys[i]));
+        }
+        ctx.lineTo(toX(xs[xs.length - 1]), toY(ys[ys.length - 1]));
+        ctx.stroke();
+
+        // 6. CAPA VERDE DE CONSTRUCCIÓN
+        if (state.showGreen) {
+          drawGreenConstructionTop(ctx, sc, v, plotW, plotH, toX, toY, yIni);
+        }
+
+        // Punto inicial (x0, y_ini)
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(toX(sc.x0), toY(yIni), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Etiquetas sutiles de las bandas
+        ctx.font = '600 10.5px ' + getComputedStyle(document.body).fontFamily;
+        if (xBandR - xBandL > 42) {
+          ctx.fillStyle = '#047857';
+          ctx.textAlign = 'center';
+          ctx.fillText('historia auxiliar g₀', (xBandL + xBandR) / 2, TOP_PAD_T + 14);
+        }
+        if (Math.abs(xFirstEps - px0) > 42 && xFirstEps > PAD_L && xFirstEps < PAD_L + plotW) {
+          ctx.fillStyle = '#b91c1c';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.direction === 1 ? 'x₀ + ε' : 'x₀ − ε', xFirstEps, TOP_PAD_T + 14);
+        }
+
+        ctx.restore();
+
+        // Marco exterior y ticks
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(PAD_L, TOP_PAD_T, plotW, plotH);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 11px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = Math.ceil(v.yMin / yStep) * yStep; y <= v.yMax + 1e-9; y += yStep) {
+          ctx.fillText(fmtTick(y), PAD_L - 8, toY(y));
+        }
+
+        // Título del eje y superior
+        ctx.save();
+        ctx.translate(15, TOP_PAD_T + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.font = '700 11.5px ' + getComputedStyle(document.body).fontFamily;
+        ctx.fillStyle = '#334155';
+        ctx.fillText('y(x) — soluciones', 0, 0);
+        ctx.restore();
+
+        // Ticks del eje x en la franja intermedia (discretos)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 10.5px ' + getComputedStyle(document.body).fontFamily;
+        for (let x = Math.ceil(v.xMin / xStep) * xStep; x <= v.xMax + 1e-9; x += xStep) {
+          ctx.fillText(fmtTick(x), toX(x), TOP_PAD_T + plotH + 6);
+        }
+      }
+
+      function drawGreenConstructionTop(ctx, sc, v, plotW, plotH, toX, toY, yIni) {
+        const samples = state.samples;
+        const px0 = toX(sc.x0);
+        const pxStar = toX(state.xStar);
+        const pyIni = toY(yIni);
+
+        // Línea horizontal punteada de altura base y_ini desde x0 hasta x*
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px0, pyIni);
+        ctx.lineTo(pxStar, pyIni);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Marcador vertical arrastrable en x*
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pxStar, TOP_PAD_T);
+        ctx.lineTo(pxStar, TOP_PAD_T + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Escala para dibujar pequeñas tangentes precisas
+        const scaleX = plotW / (v.xMax - v.xMin);
+        const scaleY = plotH / (v.yMax - v.yMin);
+
+        // A) Flechas u_i -> s_i: de la historia desplazada al punto de integración
+        if (state.showArrows) {
+          for (const s of samples) {
+            const isHi = state.highlightedIdx === s.idx;
+            const x1 = toX(s.uMid);
+            const x2 = toX(s.sMid);
+            const yBase = toY(s.yDelayed);
+            const arcLift = Math.min(28, 12 + s.idx * 2.2);
+            const ctrlY = Math.max(TOP_PAD_T + 8, yBase - arcLift);
+
+            ctx.strokeStyle = isHi ? 'rgba(5, 150, 105, 0.95)' : 'rgba(16, 185, 129, 0.28)';
+            ctx.lineWidth = isHi ? 2.2 : 1;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x1, yBase);
+            ctx.quadraticCurveTo((x1 + x2) / 2, ctrlY, x2, yBase);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (isHi) {
+              // Punta de flecha pequeña en (s_i, y_eps(u_i))
+              ctx.fillStyle = '#059669';
+              ctx.beginPath();
+              ctx.arc(x2, yBase, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // B) Historia (u_i, y_eps(u_i)) y campo m_i en (s_i, y_eps(u_i))
+        const duPx = Math.abs(toX(sc.x0 + state.du) - px0);
+        const showLabels = duPx >= 13;
+
+        for (const s of samples) {
+          const isHi = state.highlightedIdx === s.idx;
+          const ux = toX(s.uMid);
+          const sx = toX(s.sMid);
+          const uy = toY(s.yDelayed);
+
+          // Segmento de pendiente m_i en el punto actual s_i
+          const vx = scaleX;
+          const vy = -s.m * scaleY;
+          const norm = Math.hypot(vx, vy) || 1;
+          const tLen = isHi ? 20 : 12;
+          const dx = (vx / norm) * tLen;
+          const dy = (vy / norm) * tLen;
+
+          ctx.strokeStyle = isHi ? '#047857' : '#059669';
+          ctx.lineWidth = isHi ? 3 : 2;
+          ctx.beginPath();
+          ctx.moveTo(sx - dx, uy - dy);
+          ctx.lineTo(sx + dx, uy + dy);
+          ctx.stroke();
+
+          // Punto verde
+          const r = isHi ? 6 : 4;
+          ctx.fillStyle = isHi ? '#047857' : '#10b981';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(ux, uy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (showLabels || isHi) {
+            ctx.fillStyle = isHi ? '#064e3b' : '#047857';
+            ctx.font = (isHi ? '800 11px ' : '700 9.5px ') + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(String(s.num), ux, uy + 7);
+          }
+
+          state.sampleHitsTop.push({ idx: s.idx, x: ux, y: uy, r: 12 });
+        }
+
+        // C) Escalera / poligonal acumulativa verde desde (x0, y_ini) hasta (x*, S_N)
+        for (const s of samples) {
+          const isHi = state.highlightedIdx === s.idx;
+          const xL = toX(s.sLeft);
+          const xR = toX(s.sRight);
+          const yL = toY(s.sPrev);
+          const yR = toY(s.sNext);
+
+          // Guía vertical fina de incremento Δy_i
+          ctx.strokeStyle = isHi ? 'rgba(4, 120, 87, 0.9)' : 'rgba(16, 185, 129, 0.45)';
+          ctx.lineWidth = isHi ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(xR, yL);
+          ctx.lineTo(xR, yR);
+          ctx.stroke();
+
+          // Segmento inclinado con pendiente m_i
+          ctx.strokeStyle = isHi ? '#047857' : '#059669';
+          ctx.lineWidth = isHi ? 4 : 2.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(xL, yL);
+          ctx.lineTo(xR, yR);
+          ctx.stroke();
+
+          // Nodo intermedio
+          ctx.fillStyle = isHi ? '#047857' : '#34d399';
+          ctx.beginPath();
+          ctx.arc(xR, yR, isHi ? 4.5 : 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // D) Columna vertical apilada en x* con los N bloques Δy_i
+        const barW = 14;
+        const barX = Math.min(PAD_L + plotW - barW - 2, pxStar + 4);
+        const palette = ['#059669', '#10b981', '#34d399'];
+        for (const s of samples) {
+          const isHi = state.highlightedIdx === s.idx;
+          const y1 = toY(s.sPrev);
+          const y2 = toY(s.sNext);
+          const topY = Math.min(y1, y2);
+          const bh = Math.max(1.5, Math.abs(y2 - y1));
+
+          ctx.fillStyle = isHi ? '#047857' : palette[s.idx % palette.length];
+          ctx.globalAlpha = isHi ? 0.95 : 0.72;
+          ctx.fillRect(barX, topY, barW, bh);
+          ctx.globalAlpha = 1;
+
+          ctx.strokeStyle = isHi ? '#022c22' : '#ffffff';
+          ctx.lineWidth = isHi ? 1.8 : 0.9;
+          ctx.strokeRect(barX, topY, barW, bh);
+        }
+
+        // Punto rojo exacto de Tonelli (x*, y_eps(x*))
+        const pyRed = toY(state.yStarTonelli);
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pxStar, pyRed, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Anillo verde de la suma acumulada (x*, S_N)
+        const pyGreen = toY(state.sumN);
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#064e3b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pxStar, pyGreen, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tirador verde superior para arrastrar x*
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.roundRect(pxStar - 14, TOP_PAD_T + 2, 28, 17, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 10.5px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('x*', pxStar, TOP_PAD_T + 10.5);
+      }
+
+      function drawBottomPlot(ctx, w, h, sc, v) {
+        const plotW = w - PAD_L - PAD_R;
+        const plotH = h - BOT_PAD_T - BOT_PAD_B;
+        const toX = (x) => mapX(x, v, plotW);
+        const toY = (g) => mapY(g, v.gMin, v.gMax, BOT_PAD_T, plotH);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        state.sampleHitsBottom = [];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD_L, BOT_PAD_T, plotW, plotH);
+        ctx.clip();
+
+        // Primer bloque de integración en la variable actual s
+        const xFirstWorld = sc.x0 + state.direction * state.eps;
+        const xBandL = toX(Math.min(sc.x0, xFirstWorld));
+        const xBandR = toX(Math.max(sc.x0, xFirstWorld));
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+        ctx.fillRect(xBandL, BOT_PAD_T, Math.max(0, xBandR - xBandL), plotH);
+
+        // Cuadrícula
+        const xStep = niceStep(v.xMax - v.xMin, 8);
+        const gStep = niceStep(v.gMax - v.gMin, 4);
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for (let x = Math.ceil(v.xMin / xStep) * xStep; x <= v.xMax; x += xStep) {
+          const px = toX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, BOT_PAD_T);
+          ctx.lineTo(px, BOT_PAD_T + plotH);
+          ctx.stroke();
+        }
+        for (let g = Math.ceil(v.gMin / gStep) * gStep; g <= v.gMax; g += gStep) {
+          const py = toY(g);
+          ctx.beginPath();
+          ctx.moveTo(PAD_L, py);
+          ctx.lineTo(PAD_L + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eje horizontal g = 0 destacado
+        const pyZero = toY(0);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(PAD_L, pyZero);
+        ctx.lineTo(PAD_L + plotW, pyZero);
+        ctx.stroke();
+
+        // Eje vertical x = 0 si x0 != 0
+        if (sc.x0 !== 0 && v.xMin <= 0 && v.xMax >= 0) {
+          const pxZero = toX(0);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(pxZero, BOT_PAD_T);
+          ctx.lineTo(pxZero, BOT_PAD_T + plotH);
+          ctx.stroke();
+        }
+
+        // Línea vertical en x0 y x*
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(sc.x0), BOT_PAD_T);
+        ctx.lineTo(toX(sc.x0), BOT_PAD_T + plotH);
+        ctx.stroke();
+
+        const pxStar = toX(state.xStar);
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.5)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pxStar, BOT_PAD_T);
+        ctx.lineTo(pxStar, BOT_PAD_T + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rectángulos verdes de Riemann entre x0 y x*, en la variable s
+        if (state.showGreen) {
+          for (const s of state.samples) {
+            const isHi = state.highlightedIdx === s.idx;
+            const xL = Math.min(toX(s.sLeft), toX(s.sRight));
+            const xR = Math.max(toX(s.sLeft), toX(s.sRight));
+            const bw = Math.max(1.5, xR - xL);
+            const yTop = toY(Math.max(0, s.m));
+            const yBot = toY(Math.min(0, s.m));
+            const bh = Math.max(1.5, yBot - yTop);
+
+            ctx.fillStyle = isHi ? 'rgba(5, 150, 105, 0.65)' : 'rgba(16, 185, 129, 0.30)';
+            ctx.fillRect(xL, yTop, bw, bh);
+
+            ctx.strokeStyle = isHi ? '#064e3b' : '#059669';
+            ctx.lineWidth = isHi ? 2.2 : 1.2;
+            ctx.strokeRect(xL, yTop, bw, bh);
+
+            // Punto medio (s_i, m_i)
+            const mx = toX(s.sMid);
+            const my = toY(s.m);
+            ctx.fillStyle = isHi ? '#047857' : '#059669';
+            ctx.beginPath();
+            ctx.arc(mx, my, isHi ? 4.5 : 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (bw >= 15 || isHi) {
+              ctx.fillStyle = '#064e3b';
+              ctx.font = (isHi ? '800 11px ' : '700 9.5px ') + getComputedStyle(document.body).fontFamily;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = s.m >= 0 ? 'bottom' : 'top';
+              ctx.fillText(String(s.num), mx, my + (s.m >= 0 ? -4 : 5));
+            }
+
+            state.sampleHitsBottom.push({ idx: s.idx, x: xL, y: Math.min(yTop, pyZero - 8), w: bw, h: Math.max(bh, 16) });
+          }
+        }
+
+        // Integrando h(s) = f(s, y_eps(s - direction*eps)) en la rama activa
+        const { xs: intXs, hs } = state.integrand;
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const stride = intXs.length > 600 ? Math.floor(intXs.length / 600) : 1;
+        let started = false;
+        for (let i = 0; i < intXs.length; i += stride) {
+          if (!Number.isFinite(hs[i])) continue;
+          const px = toX(intXs[i]);
+          const py = toY(hs[i]);
+          if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        const last = intXs.length - 1;
+        if (Number.isFinite(hs[last])) ctx.lineTo(toX(intXs[last]), toY(hs[last]));
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Marco exterior
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(PAD_L, BOT_PAD_T, plotW, plotH);
+
+        // Indicador de área verde total
+        if (state.showGreen) {
+          const deltaSum = state.sumN - state.tonelli.yIni;
+          ctx.fillStyle = '#065f46';
+          ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            `Área verde total = ∑ f(sᵢ, yε(uᵢ))·Δs = ${deltaSum.toFixed(3)}  ≈  yε(x*) − y₀`,
+            PAD_L + 4,
+            12
+          );
+        }
+
+        // Ticks Y
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 10.5px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let g = Math.ceil(v.gMin / gStep) * gStep; g <= v.gMax + 1e-9; g += gStep) {
+          ctx.fillText(fmtTick(g), PAD_L - 8, toY(g));
+        }
+
+        // Título eje Y inferior
+        ctx.save();
+        ctx.translate(15, BOT_PAD_T + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+        ctx.fillStyle = '#334155';
+        ctx.fillText(`h(s) = f(s, yε(s ${state.direction === 1 ? '−' : '+'} ε))`, 0, 0);
+        ctx.restore();
+
+        // Ticks X inferiores
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 11px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = Math.ceil(v.xMin / xStep) * xStep; x <= v.xMax + 1e-9; x += xStep) {
+          ctx.fillText(fmtTick(x), toX(x), BOT_PAD_T + plotH + 7);
+        }
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '700 11.5px ' + getComputedStyle(document.body).fontFamily;
+        ctx.fillText('s  (variable actual de integración entre x₀ y x*)', PAD_L + plotW / 2, h - 15);
+      }
+
+      /* =====================================================================
+       * ACTUALIZACIÓN DE INTERFAZ (COMPROBACIÓN, FÓRMULA Y TOOLTIP)
+       * ===================================================================== */
+      function updateUI() {
+        const sc = SCENARIOS[state.scenarioKey];
+        epsVal.textContent = state.eps.toFixed(2);
+        epsSlider.value = state.eps.toFixed(2);
+        xStarSlider.min = String(sc.xMin);
+        xStarSlider.max = String(sc.xMax);
+        xStarSlider.value = String(state.xStar);
+        xStarMinLabel.textContent = fmtTick(sc.xMin);
+        xStarMaxLabel.textContent = fmtTick(sc.xMax);
+        xStarVal.textContent = state.xStar.toFixed(3);
+        nVal.textContent = String(state.N);
+        nSlider.value = String(state.N);
+        duBadge.textContent = `Δs = ${state.du.toFixed(3)}`;
+
+        const delaySign = state.direction === 1 ? '&minus;' : '+';
+        delayFormula.innerHTML = `y<sub>&epsilon;</sub>(x) = y<sub>0</sub> + &int;<sub>x₀</sub><sup>x</sup> f(s, y<sub>&epsilon;</sub>(s ${delaySign} &epsilon;)) ds`;
+        sumFormula.innerHTML = `<strong>y<sub>&epsilon;</sub>(x*)</strong> &approx; y<sub>0</sub> + &sum;<sub>i=1..N</sub> f(s<sub>i</sub>, y<sub>&epsilon;</sub>(s<sub>i</sub> ${delaySign} &epsilon;))&middot;&Delta;s`;
+
+        eqBadge.textContent = sc.eqLabel;
+        scenarioNote.innerHTML = sc.note;
+        zoomBadge.style.display = state.zoom ? 'inline' : 'none';
+
+        metricTonelli.textContent = state.yStarTonelli.toFixed(3);
+        metricSum.textContent = state.sumN.toFixed(3);
+        metricErr.textContent = Math.abs(state.sumN - state.yStarTonelli).toFixed(4);
+
+        // Botones preset
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const val = parseFloat(btn.dataset.eps);
+          btn.classList.toggle('active', Math.abs(val - state.eps) < 0.005);
+        });
+
+        // Chips de fórmula desplegada
+        formulaChips.innerHTML = '';
+        const baseChip = document.createElement('span');
+        baseChip.className = 'chip chip-base';
+        baseChip.textContent = state.tonelli.yIni.toFixed(3);
+        formulaChips.appendChild(baseChip);
+
+        for (const s of state.samples) {
+          const plus = document.createElement('span');
+          plus.textContent = s.dy >= 0 ? '+' : '−';
+          plus.style.fontWeight = '700';
+          formulaChips.appendChild(plus);
+
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip' + (state.highlightedIdx === s.idx ? ' highlighted' : '');
+          chip.dataset.idx = String(s.idx);
+          chip.textContent = Math.abs(s.dy).toFixed(3);
+          chip.title = `i=${s.num}: s_${s.num}=${s.sMid.toFixed(3)}, u_${s.num}=${s.uMid.toFixed(3)}, f=${s.m.toFixed(3)}`;
+          chip.addEventListener('mouseenter', () => setHighlight(s.idx));
+          chip.addEventListener('mouseleave', () => setHighlight(null));
+          chip.addEventListener('click', () => setHighlight(state.highlightedIdx === s.idx ? null : s.idx));
+          formulaChips.appendChild(chip);
+        }
+      }
+
+      function setHighlight(idx) {
+        if (state.highlightedIdx === idx) return;
+        state.highlightedIdx = idx;
+
+        document.querySelectorAll('#formulaChips .chip[data-idx]').forEach((el) => {
+          el.classList.toggle('highlighted', Number(el.dataset.idx) === idx);
+        });
+        renderAll();
+      }
+
+      function updateTooltip() {
+        const idx = state.highlightedIdx;
+        if (idx === null || !state.samples[idx]) {
+          sampleTooltip.classList.remove('visible');
+          return;
+        }
+        const s = state.samples[idx];
+        ttTitle.textContent = `Muestra i = ${s.num} de ${state.N}`;
+        ttRange.textContent = `u${s.num} = s${s.num} ${state.direction === 1 ? '−' : '+'} ε`;
+        ttU.textContent = s.uMid.toFixed(3);
+        ttS.textContent = s.sMid.toFixed(3);
+        ttM.textContent = s.m.toFixed(3);
+        ttDu.textContent = s.du.toFixed(3);
+        ttDy.textContent = (s.dy >= 0 ? '+' : '') + s.dy.toFixed(4);
+        sampleTooltip.classList.add('visible');
+      }
+
+      function refresh() {
+        computeSimulation();
+        updateUI();
+        renderAll();
+      }
+
+      /* =====================================================================
+       * ANIMACIÓN ε → 0
+       * ===================================================================== */
+      function stopAnimation() {
+        state.isAnimating = false;
+        if (state.animId !== null) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+        playBtn.textContent = 'Animar ε → 0';
+      }
+
+      function startAnimation() {
+        if (state.eps <= 0.025) state.eps = 1.0;
+        state.isAnimating = true;
+        state.lastAnimTime = performance.now();
+        playBtn.textContent = 'Pausar';
+
+        const tick = (now) => {
+          if (!state.isAnimating) return;
+          const dt = Math.min(0.05, (now - state.lastAnimTime) / 1000);
+          state.lastAnimTime = now;
+          const speed = Math.max(0.07, state.eps * 0.42);
+          state.eps = Math.max(0.02, state.eps - speed * dt);
+          refresh();
+          if (state.eps <= 0.02) {
+            stopAnimation();
+          } else {
+            state.animId = requestAnimationFrame(tick);
+          }
+        };
+        state.animId = requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+       * INTERACCIÓN CON RATÓN Y TÁCTIL (DRAG DE x* Y HOVER SOBRE MUESTRAS)
+       * ===================================================================== */
+      function getCanvasPoint(canvasEl, clientX, clientY) {
+        const rect = canvasEl.getBoundingClientRect();
+        return { x: clientX - rect.left, y: clientY - rect.top, w: rect.width };
+      }
+
+      function updateXStarFromPx(px, canvasWidth) {
+        const sc = SCENARIOS[state.scenarioKey];
+        const v = state.currentView;
+        if (!v) return;
+        const plotW = canvasWidth - PAD_L - PAD_R;
+        const xVal = unmapX(px, v, plotW);
+        state.xStar = Math.max(sc.xMin, Math.min(sc.xMax, xVal));
+        refresh();
+      }
+
+      function handleTopPointerDown(e) {
+        const pt = getCanvasPoint(topCanvas, e.clientX, e.clientY);
+        const plotW = pt.w - PAD_L - PAD_R;
+        const pxStar = mapX(state.xStar, state.currentView, plotW);
+        if (Math.abs(pt.x - pxStar) <= 18) {
+          state.isDraggingXStar = true;
+          topCanvas.setPointerCapture(e.pointerId);
+        }
+      }
+
+      function handleTopPointerMove(e) {
+        const pt = getCanvasPoint(topCanvas, e.clientX, e.clientY);
+        if (state.isDraggingXStar) {
+          updateXStarFromPx(pt.x, pt.w);
+          return;
+        }
+        const plotW = pt.w - PAD_L - PAD_R;
+        const pxStar = mapX(state.xStar, state.currentView, plotW);
+        topCanvas.style.cursor = Math.abs(pt.x - pxStar) <= 16 ? 'ew-resize' : 'crosshair';
+
+        let found = null;
+        for (const h of state.sampleHitsTop) {
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) {
+            found = h.idx;
+            break;
+          }
+        }
+        setHighlight(found);
+      }
+
+      function handleBottomPointerDown(e) {
+        const pt = getCanvasPoint(bottomCanvas, e.clientX, e.clientY);
+        const plotW = pt.w - PAD_L - PAD_R;
+        const pxStar = mapX(state.xStar, state.currentView, plotW);
+        if (Math.abs(pt.x - pxStar) <= 18) {
+          state.isDraggingXStar = true;
+          bottomCanvas.setPointerCapture(e.pointerId);
+        }
+      }
+
+      function handleBottomPointerMove(e) {
+        const pt = getCanvasPoint(bottomCanvas, e.clientX, e.clientY);
+        if (state.isDraggingXStar) {
+          updateXStarFromPx(pt.x, pt.w);
+          return;
+        }
+        const plotW = pt.w - PAD_L - PAD_R;
+        const pxStar = mapX(state.xStar, state.currentView, plotW);
+        bottomCanvas.style.cursor = Math.abs(pt.x - pxStar) <= 16 ? 'ew-resize' : 'crosshair';
+
+        let found = null;
+        for (const h of state.sampleHitsBottom) {
+          if (pt.x >= h.x && pt.x <= h.x + h.w && pt.y >= h.y && pt.y <= h.y + h.h) {
+            found = h.idx;
+            break;
+          }
+        }
+        setHighlight(found);
+      }
+
+      function stopDrag() {
+        state.isDraggingXStar = false;
+      }
+
+      topCanvas.addEventListener('pointerdown', handleTopPointerDown);
+      topCanvas.addEventListener('pointermove', handleTopPointerMove);
+      topCanvas.addEventListener('pointerup', stopDrag);
+      topCanvas.addEventListener('pointerleave', () => {
+        stopDrag();
+        setHighlight(null);
+      });
+
+      bottomCanvas.addEventListener('pointerdown', handleBottomPointerDown);
+      bottomCanvas.addEventListener('pointermove', handleBottomPointerMove);
+      bottomCanvas.addEventListener('pointerup', stopDrag);
+      bottomCanvas.addEventListener('pointerleave', () => {
+        stopDrag();
+        setHighlight(null);
+      });
+
+      /* =====================================================================
+       * EVENTOS DE CONTROLES
+       * ===================================================================== */
+      document.querySelectorAll('.scenario-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAnimation();
+          state.scenarioKey = btn.dataset.scenario;
+          const sc = SCENARIOS[state.scenarioKey];
+          state.xStar = Math.max(sc.xMin, Math.min(sc.xMax, sc.x0 + 0.75));
+          state.highlightedIdx = null;
+          document.querySelectorAll('.scenario-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          refresh();
+        });
+      });
+
+      epsSlider.addEventListener('input', (e) => {
+        stopAnimation();
+        state.eps = parseFloat(e.target.value);
+        refresh();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAnimation();
+          state.eps = parseFloat(btn.dataset.eps);
+          refresh();
+        });
+      });
+
+      xStarSlider.addEventListener('input', (e) => {
+        state.xStar = parseFloat(e.target.value);
+        refresh();
+      });
+
+      nSlider.addEventListener('input', (e) => {
+        state.N = parseInt(e.target.value, 10);
+        if (state.highlightedIdx !== null && state.highlightedIdx >= state.N) {
+          state.highlightedIdx = null;
+        }
+        refresh();
+      });
+
+      toggleGreen.addEventListener('change', (e) => {
+        state.showGreen = e.target.checked;
+        renderAll();
+      });
+
+      toggleArrows.addEventListener('change', (e) => {
+        state.showArrows = e.target.checked;
+        renderAll();
+      });
+
+      toggleLeftBranch.addEventListener('change', (e) => {
+        state.showLeftBranch = e.target.checked;
+        renderAll();
+      });
+
+      toggleZoom.addEventListener('change', (e) => {
+        state.zoom = e.target.checked;
+        updateUI();
+        renderAll();
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (state.isAnimating) stopAnimation();
+        else startAnimation();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.eps = 1.0;
+        const sc = SCENARIOS[state.scenarioKey];
+        state.xStar = Math.max(sc.xMin, Math.min(sc.xMax, sc.x0 + 0.75));
+        state.N = 5;
+        state.highlightedIdx = null;
+        refresh();
+      });
+
+      // Redimensionamiento responsivo
+      const ro = new ResizeObserver(() => renderAll());
+      ro.observe(topBox);
+      ro.observe(bottomBox);
+
+      // Inicio
+      refresh();
+    })();
+  </script>
+</body>
+</html>
